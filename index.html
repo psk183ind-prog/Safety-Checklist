@@ -59,6 +59,8 @@
 .item{grid-template-columns:minmax(250px,1fr) 194px}.trend-chart{display:grid;gap:14px}.trend-group{display:grid;grid-template-columns:minmax(105px,150px) minmax(0,1fr);gap:12px;align-items:center}.trend-name{font-weight:700;overflow-wrap:anywhere}.trend-bars{display:grid;gap:5px}.trend-line{display:grid;grid-template-columns:92px minmax(0,1fr) 30px;gap:7px;align-items:center;font-size:12px}.trend-track{height:10px;background:#e8efed;border-radius:99px;overflow:hidden}.trend-fill{height:100%;border-radius:inherit}.trend-fill.good{background:#23835a}.trend-fill.bad{background:#d58b24}.trend-fill.noncompliance{background:#b43a32}.trend-empty{color:var(--muted);font-size:14px;padding:10px 0}@media(max-width:850px){.item{grid-template-columns:1fr}}@media(max-width:620px){.trend-group{grid-template-columns:1fr;gap:5px}.trend-line{grid-template-columns:92px minmax(0,1fr) 24px}}
 .trend-fill.least{background:#b43a32}.coverage-row{display:grid;grid-template-columns:55px minmax(0,1fr) 34px;gap:8px;align-items:center}.coverage-team{font-weight:750}.coverage-row.least .coverage-team{color:#b43a32}.photo-upload{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.photo-upload>label:first-child{font-weight:700;color:#52666e;font-size:13px}.photo-input{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}.photo-picker{grid-column:2;grid-row:1/3;width:auto!important;min-width:120px;text-align:center}.photo-name{grid-column:1;grid-row:2;font-size:12px;color:var(--muted);overflow-wrap:anywhere}.photo-input:focus-visible+.photo-picker{outline:3px solid #76bcb1;outline-offset:2px}@media(max-width:620px){.photo-upload{gap:6px 9px}.photo-picker{min-width:112px}}
 .inspector-signoff{grid-template-columns:repeat(2,minmax(0,1fr))}.inspector-signoff .signature-field{grid-column:1/-1}@media(max-width:620px){.inspector-signoff{grid-template-columns:minmax(0,1fr)}}
+.report-category th{background:#eaf2f2;color:#123342}.report-subcategory th{background:#f4f7f7;color:#36545e}
+@media print{.report-category,.report-subcategory{break-after:avoid;page-break-after:avoid}}
 </style>
 </head>
 <body>
@@ -124,7 +126,15 @@ document.getElementById('recordInspection').onclick=()=>{const data=assessmentDa
 function renderStatistics(){let history=[];try{history=JSON.parse(localStorage.getItem(historyKey)||'[]')}catch{}document.getElementById('historySummary').innerHTML=`<span>Recorded inspections <b>${history.length}</b></span>`;function aggregate(keyFn){const groups=new Map();history.forEach(record=>{const key=keyFn(record);if(!key)return;const val=groups.get(key)||{good:0,bad:0,noncompliance:0};const counts=findingCounts(record.details||{});val.good+=counts.goodPractice;val.bad+=counts.badPractice;val.noncompliance+=counts.nonCompliance;groups.set(key,val)});return [...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0]))}function draw(target,data,format){const el=document.getElementById(target);if(!data.length){el.innerHTML='<div class="trend-empty">No saved inspection records yet. Submit an inspection to see trends.</div>';return}const max=Math.max(1,...data.flatMap(([,v])=>[v.good,v.bad,v.noncompliance]));el.innerHTML=data.map(([name,v])=>`<div class="trend-group"><div class="trend-name">${esc(format(name))}</div><div class="trend-bars">${[['Good Practice',v.good,'good'],['Bad Practice',v.bad,'bad'],['Non-Compliance',v.noncompliance,'noncompliance']].map(([label,count,style])=>`<div class="trend-line"><span>${label}</span><div class="trend-track"><div class="trend-fill ${style}" style="width:${100*count/max}%"></div></div><b>${count}</b></div>`).join('')}</div></div>`).join('')}const months=aggregate(r=>(r.details?.dateTime||'').slice(0,7));draw('monthlyStats',months,key=>{const [y,m]=key.split('-').map(Number);return Number.isFinite(y)&&m?new Date(y,m-1,1).toLocaleString(undefined,{month:'short',year:'numeric'}):key});draw('teamStats',aggregate(r=>r.details?.team||'Unassigned'),key=>key)}
 function renderCoverage(){const teams=['T1','T2','T3','T7','T8','S1','S2','S3','S4','S5','S6','S7','S8','HR1','HR2','HR3','HR4','HR5','HR6','NR1','NR2','NR3'];let history=[];try{history=JSON.parse(localStorage.getItem(historyKey)||'[]')}catch{}const counts=new Map(teams.map(team=>[team,0]));history.forEach(record=>{const team=record.details?.team;if(counts.has(team))counts.set(team,counts.get(team)+1)});const ordered=[...counts.entries()].sort((a,b)=>a[1]-b[1]||a[0].localeCompare(b[0])),least=ordered[0]?.[1]||0,leastTeams=ordered.filter(([,n])=>n===least).map(([team])=>team);document.getElementById('leastTeamSummary').innerHTML=history.length?`<span>Least inspected: <b>${leastTeams.map(esc).join(', ')}</b> · ${least} inspection${least===1?'':'s'}. Consider prioritizing ${leastTeams.length===1?'this team':'these teams'}.</span>`:'<span>No submitted records yet. All teams currently show 0 inspections.</span>';const max=Math.max(1,...ordered.map(([,n])=>n));document.getElementById('coverageStats').innerHTML=ordered.map(([team,n])=>`<div class="coverage-row ${n===least?'least':''}"><span class="coverage-team">${team}</span><div class="trend-track" role="img" aria-label="${team}: ${n} inspections"><div class="trend-fill ${n===least?'least':'good'}" style="width:${100*n/max}%"></div></div><b>${n}</b></div>`).join('')}const baseRenderStatistics=renderStatistics;renderStatistics=function(){baseRenderStatistics();renderCoverage()};
 document.getElementById('closePreview').onclick=()=>document.getElementById('assessmentPreview').close();
-function photoCount(ids){return ids.reduce((total,id)=>total+(document.getElementById(id)?.files.length||0),0)}function assessmentData(){return {title:'Safety Inspection Checklist for Telco Teams',source:'Cable Pulling Safety Inspection Checklist Telecom Rv3.pdf',savedAt:new Date().toISOString(),details:Object.fromEntries(meta.map(x=>[x.id,x.value])),scope:scopes.filter(x=>x.checked).map(x=>x.value),items:rows.map(r=>({number:r.dataset.code,check:r.querySelector('.item-text span').textContent,compliance:r.dataset.status||''})),signatureStrokes,photoCounts:{before:photoCount(['observation1','observation2','observation3']),after:photoCount(['rectification1','rectification2','rectification3'])}}}
+const checklistHeadings = new Map();
+for (const category of checklist) {
+  for (const group of category.subgroups || [{items: category.items}]) {
+    for (const [number] of group.items) {
+      checklistHeadings.set(number, {category: category.title, subcategory: group.title || ''});
+    }
+  }
+}
+function photoCount(ids){return ids.reduce((total,id)=>total+(document.getElementById(id)?.files.length||0),0)}function assessmentData(){return {title:'Safety Inspection Checklist for Telco Teams',source:'Cable Pulling Safety Inspection Checklist Telecom Rv3.pdf',savedAt:new Date().toISOString(),details:Object.fromEntries(meta.map(x=>[x.id,x.value])),scope:scopes.filter(x=>x.checked).map(x=>x.value),items:rows.map(r=>({number:r.dataset.code,check:r.querySelector('.item-text span').textContent,compliance:r.dataset.status||'',...checklistHeadings.get(r.dataset.code)})),signatureStrokes,photoCounts:{before:photoCount(['observation1','observation2','observation3']),after:photoCount(['rectification1','rectification2','rectification3'])}}}
 function buildSubmissionPreview() {
   document.getElementById('previewContent').innerHTML = renderInspectionReport(inspectionReport());
 }
@@ -153,8 +163,22 @@ function renderInspectionReport(report) {
     ['Location', details.location]
   ].map(([label, value]) => '<tr><th scope="row">' + label + '</th><td>' + text(value) + '</td></tr>').join('');
   const responses = {Y:'Yes', N:'No', 'N.A':'N.A.'};
-  const answers = items.map(item => '<tr><td>' + text(item.number) + '</td><td>' +
-    text(item.check) + '</td><td>' + (responses[item.compliance] || 'Unanswered') + '</td></tr>').join('');
+  let category = '';
+  let subcategory = '';
+  const answers = items.map(item => {
+    let headings = '';
+    if (item.category && item.category !== category) {
+      category = item.category;
+      subcategory = '';
+      headings += '<tr class="report-category"><th colspan="3">' + text(category) + '</th></tr>';
+    }
+    if (item.subcategory && item.subcategory !== subcategory) {
+      subcategory = item.subcategory;
+      headings += '<tr class="report-subcategory"><th colspan="3">' + text(subcategory) + '</th></tr>';
+    }
+    return headings + '<tr><td>' + text(item.number) + '</td><td>' + text(item.check) +
+      '</td><td>' + (responses[item.compliance] || 'Unanswered') + '</td></tr>';
+  }).join('');
   const findings = [
     ['Good Practice', 'goodPractice'], ['Bad Practice', 'badPractice'],
     ['Non-Compliance', 'nonCompliance']
@@ -168,7 +192,7 @@ function renderInspectionReport(report) {
   const signatureImage = signature ? '<img class="report-signature preview-signature" src="' +
     esc(signature) + '" alt="Inspector signature">' : '<p>Unsigned</p>';
   return '<section><h2>Assessment</h2><table>' + fields + '</table>' +
-    '<h3>Checklist responses</h3><table><thead><tr><th>Item</th><th>Inspection point</th><th>Response</th></tr></thead><tbody>' +
+    '<h3>Compliance checklist</h3><table><thead><tr><th>Item</th><th>Inspection point</th><th>Response</th></tr></thead><tbody>' +
     answers + '</tbody></table></section><section><h2>Observations &amp; Rectification</h2>' + photoGroups +
     '</section><section><h2>Review &amp; Sign-off</h2>' + findings + '<h3>Remarks</h3><p>' +
     text(details.overallRemarks) + '</p><h3>Inspected By</h3><p>' + text(details.checkedBy) +
