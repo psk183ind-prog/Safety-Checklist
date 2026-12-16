@@ -110,6 +110,8 @@
       <li><i class="month-bad" aria-hidden="true"></i>Bad Practices</li>
     </ul>
     <div id="monthlyStats" class="month-chart" role="region" aria-label="Monthly inspection and finding totals" tabindex="0"></div>
+    <h3>Teams</h3>
+    <div id="teamStats" class="month-chart" role="region" aria-label="Inspection and finding totals by team" tabindex="0"></div>
   </div>
 </section>
 <dialog id="photoSource" class="preview-dialog photo-source-dialog" aria-labelledby="photoSourceTitle">
@@ -187,6 +189,7 @@ const historyKey='cablePullSafetyHistory';
 document.getElementById('recordInspection').onclick=()=>{const data=assessmentData();try{const history=JSON.parse(localStorage.getItem(historyKey)||'[]');history.push(data);localStorage.setItem(historyKey,JSON.stringify(history));document.getElementById('saveStatus').textContent='Inspection recorded on this device.';renderStatistics()}catch{document.getElementById('saveStatus').textContent='Could not record statistics in this browser.'}};
 const statisticsTeam = document.getElementById('statisticsTeam');
 const monthlyStats = document.getElementById('monthlyStats');
+const teamStats = document.getElementById('teamStats');
 const monthlyMetrics = [
   ['Inspections', 'inspections'],
   ['Good Practices', 'good'],
@@ -207,29 +210,39 @@ function renderStatistics() {
   document.getElementById('historySummary').textContent = 'Total inspections: ' + records.length;
 
   const months = new Map();
+  const teams = new Map();
   for (const record of records) {
+    const findings = findingCounts(record?.details || {});
+    addStatisticsRecord(teams, record?.details?.team || 'Unassigned', findings);
     const date = [record?.details?.dateTime, record?.savedAt].find(value =>
       /^\d{4}-(0[1-9]|1[0-2])(?:-|$)/.test(value || ''));
     if (!date) continue;
-    const month = date.slice(0, 7);
-    const totals = months.get(month) || {inspections:0, good:0, bad:0};
-    const findings = findingCounts(record.details || {});
-    totals.inspections += 1;
-    totals.good += findings.goodPractice;
-    totals.bad += findings.badPractice;
-    months.set(month, totals);
+    addStatisticsRecord(months, date.slice(0, 7), findings);
   }
 
-  if (!months.size) {
-    monthlyStats.innerHTML = '<p class="trend-empty">No monthly totals for this selection.</p>';
+  const formatter = new Intl.DateTimeFormat(undefined, {month:'short', year:'numeric', timeZone:'UTC'});
+  drawStatisticsColumns(monthlyStats, [...months].sort(([a], [b]) => b.localeCompare(a)),
+    month => formatter.format(new Date(month + '-01T00:00:00Z')));
+  drawStatisticsColumns(teamStats, [...teams].sort(([a], [b]) => a.localeCompare(b, undefined, {numeric:true})),
+    team => team);
+}
+
+function addStatisticsRecord(groups, key, findings) {
+  const totals = groups.get(key) || {inspections:0, good:0, bad:0};
+  totals.inspections += 1;
+  totals.good += findings.goodPractice;
+  totals.bad += findings.badPractice;
+  groups.set(key, totals);
+}
+
+function drawStatisticsColumns(container, groups, formatLabel) {
+  if (!groups.length) {
+    container.innerHTML = '<p class="trend-empty">No totals for this selection.</p>';
     return;
   }
-
-  const ordered = [...months.entries()].sort(([a], [b]) => b.localeCompare(a));
-  const max = Math.max(...ordered.flatMap(([, totals]) => Object.values(totals)));
-  const formatter = new Intl.DateTimeFormat(undefined, {month:'short', year:'numeric', timeZone:'UTC'});
-  monthlyStats.innerHTML = ordered.map(([month, totals]) => {
-    const label = esc(formatter.format(new Date(month + '-01T00:00:00Z')));
+  const max = Math.max(...groups.flatMap(([, totals]) => Object.values(totals)));
+  container.innerHTML = groups.map(([key, totals]) => {
+    const label = esc(formatLabel(key));
     const description = monthlyMetrics.map(([name, key]) => name + ': ' + totals[key]).join(', ');
     const columns = monthlyMetrics.map(([, key]) => {
       const count = totals[key];
