@@ -93,16 +93,16 @@
 <div id="photos"><div class="card"><h2>Observations &amp; Rectification</h2>
 <div class="observation-grid" style="margin-top:18px"><div class="field"><label for="goodPractice">Good Practice <output class="finding-count" id="goodPracticeCount" for="goodPractice" aria-label="Good Practice count"></output></label><textarea id="goodPractice" data-meta placeholder="Enter one good practice per line"></textarea></div><div class="field"><label for="badPractice">Bad Practice <output class="finding-count" id="badPracticeCount" for="badPractice" aria-label="Bad Practice count"></output></label><textarea id="badPractice" data-meta placeholder="Enter one bad practice per line"></textarea></div><div class="field"><label for="nonCompliance">Non-Compliance <output class="finding-count" id="nonComplianceCount" for="nonCompliance" aria-label="Non-Compliance count"></output></label><textarea id="nonCompliance" data-meta placeholder="Enter one non-compliance finding per line"></textarea></div></div><div class="field" style="margin-top:14px"><label for="overallRemarks">Remarks / Rectification</label><textarea id="overallRemarks" data-meta></textarea></div>
 <div class="photo-grid" style="margin-top:18px"><div class="photo-box"><h3>Observations</h3><div class="photo-upload"><label id="observation1Label" for="observation1">Observation 1: Optional</label><input id="observation1" type="file" accept="image/*" hidden><button class="btn alt photo-picker" type="button" data-photo-input="observation1" aria-haspopup="dialog" aria-labelledby="observation1Label observation1Picker" id="observation1Picker">Choose Photo</button><span id="observation1Name" class="photo-name">No photo chosen</span><div class="previews" id="observation1Preview"></div></div><div class="photo-upload"><label id="observation2Label" for="observation2">Observation 2: Optional</label><input id="observation2" type="file" accept="image/*" hidden><button class="btn alt photo-picker" type="button" data-photo-input="observation2" aria-haspopup="dialog" aria-labelledby="observation2Label observation2Picker" id="observation2Picker">Choose Photo</button><span id="observation2Name" class="photo-name">No photo chosen</span><div class="previews" id="observation2Preview"></div></div><div class="photo-upload"><label id="observation3Label" for="observation3">Observation 3: Optional</label><input id="observation3" type="file" accept="image/*" hidden><button class="btn alt photo-picker" type="button" data-photo-input="observation3" aria-haspopup="dialog" aria-labelledby="observation3Label observation3Picker" id="observation3Picker">Choose Photo</button><span id="observation3Name" class="photo-name">No photo chosen</span><div class="previews" id="observation3Preview"></div></div></div><div class="photo-box"><h3>Rectification</h3><div class="photo-upload"><label id="rectification1Label" for="rectification1">Rectification 1: Optional</label><input id="rectification1" type="file" accept="image/*" hidden><button class="btn alt photo-picker" type="button" data-photo-input="rectification1" aria-haspopup="dialog" aria-labelledby="rectification1Label rectification1Picker" id="rectification1Picker">Choose Photo</button><span id="rectification1Name" class="photo-name">No photo chosen</span><div class="previews" id="rectification1Preview"></div></div><div class="photo-upload"><label id="rectification2Label" for="rectification2">Rectification 2: Optional</label><input id="rectification2" type="file" accept="image/*" hidden><button class="btn alt photo-picker" type="button" data-photo-input="rectification2" aria-haspopup="dialog" aria-labelledby="rectification2Label rectification2Picker" id="rectification2Picker">Choose Photo</button><span id="rectification2Name" class="photo-name">No photo chosen</span><div class="previews" id="rectification2Preview"></div></div><div class="photo-upload"><label id="rectification3Label" for="rectification3">Rectification 3: Optional</label><input id="rectification3" type="file" accept="image/*" hidden><button class="btn alt photo-picker" type="button" data-photo-input="rectification3" aria-haspopup="dialog" aria-labelledby="rectification3Label rectification3Picker" id="rectification3Picker">Choose Photo</button><span id="rectification3Name" class="photo-name">No photo chosen</span><div class="previews" id="rectification3Preview"></div></div></div></div></div></div>
-<div class="card"><h2>Review and sign-off</h2><div id="summary" class="summary"></div><div class="progress"><span id="progressBar"></span></div><div id="noncompliant"></div><div class="grid inspector-signoff" style="margin-top:14px"><div class="field"><label for="checkedBy">Inspected By</label><input id="checkedBy" data-meta value="P.Sathishkumar-WSHC"></div><div class="field signature-field"><label for="checkerSignature">Inspector Signature</label><canvas id="checkerSignature" aria-label="Draw inspector signature" role="img"></canvas><div class="signature-tools"><span class="notice">Sign with finger or stylus</span><button class="btn alt small-btn" id="clearSignature" type="button">Clear signature</button></div></div></div><div class="review-actions"><div class="review-action-status" id="saveStatus" aria-live="polite">Draft autosaves in this browser</div><div class="review-action-buttons"><button class="btn" id="previewSubmit" type="button">Preview before submitting</button><button class="btn" id="recordInspection" type="button" hidden>Save submitted record locally</button><button class="btn danger" id="clear">Clear form</button></div><p id="driveSaveStatus" class="notice drive-save-status" role="status"></p></div></div></section>
+<div class="card"><h2>Review and sign-off</h2><div id="summary" class="summary"></div><div class="progress"><span id="progressBar"></span></div><div id="noncompliant"></div><div class="grid inspector-signoff" style="margin-top:14px"><div class="field"><label for="checkedBy">Inspected By</label><input id="checkedBy" data-meta value="P.Sathishkumar-WSHC"></div><div class="field signature-field"><label for="checkerSignature">Inspector Signature</label><canvas id="checkerSignature" aria-label="Draw inspector signature" role="img"></canvas><div class="signature-tools"><span class="notice">Sign with finger or stylus</span><button class="btn alt small-btn" id="clearSignature" type="button">Clear signature</button></div></div></div><div class="review-actions"><div class="review-action-status" id="saveStatus" aria-live="polite">Draft autosaves in this browser</div><div class="review-action-buttons"><button class="btn" id="previewSubmit" type="button">Preview before submitting</button><button class="btn danger" id="clear">Clear form</button></div><p id="driveSaveStatus" class="notice drive-save-status" role="status"></p></div></div></section>
 <section class="panel" id="statistics">
   <div class="card">
     <h2>Safety Statistics &amp; Trends</h2>
-    <p class="statistics-note">Based on inspections saved in this browser.</p>
+    <p class="statistics-note">Based on submitted inspections in Google Sheets.</p>
     <div class="field statistics-filter">
       <label for="statisticsTeam">Team</label>
       <select id="statisticsTeam"><option value="">All teams</option></select>
     </div>
-    <div id="historySummary" class="summary"></div>
+    <div id="historySummary" class="summary" role="status"></div>
     <h3>Monthly totals</h3>
     <ul class="month-legend">
       <li><i class="month-inspections" aria-hidden="true"></i>Inspections</li>
@@ -185,8 +185,30 @@ function updateReviewCounts(counts) {
 
 function refresh(){const done=rows.filter(r=>r.dataset.status).length,y=rows.filter(r=>r.dataset.status==='Y').length,n=rows.filter(r=>r.dataset.status==='N').length,na=rows.filter(r=>r.dataset.status==='N.A').length,counts=findingCounts(Object.fromEntries(meta.map(field=>[field.id,field.value]))),{goodPractice:goodCount,badPractice:badCount,nonCompliance:documented}=counts;updateReviewCounts(counts);document.getElementById('progressBar').style.width=(100*done/rows.length)+'%';document.getElementById('summary').innerHTML=`<span>Completed <b>${done}/${rows.length}</b></span><span>Yes <b>${y}</b></span><span>No <b>${n}</b></span><span>N.A. <b>${na}</b></span>`;document.getElementById('noncompliant').innerHTML=n?'<h3>Items marked No</h3>'+rows.filter(r=>r.dataset.status==='N').map(r=>`<p class="missing"><b>${esc(r.dataset.code)}</b> ${esc(r.querySelector('.item-text span').textContent)}</p>`).join(''):''}
 function saveDraft(){try{localStorage.setItem('cablePullSafetyDraft',JSON.stringify(assessmentData()));document.getElementById('saveStatus').textContent='Draft autosaved in this browser'}catch{document.getElementById('saveStatus').textContent='Could not save the draft in this browser'}}
-const historyKey='cablePullSafetyHistory';
-document.getElementById('recordInspection').onclick=()=>{const data=assessmentData();try{const history=JSON.parse(localStorage.getItem(historyKey)||'[]');history.push(data);localStorage.setItem(historyKey,JSON.stringify(history));document.getElementById('saveStatus').textContent='Inspection recorded on this device.';renderStatistics()}catch{document.getElementById('saveStatus').textContent='Could not record statistics in this browser.'}};
+let inspectionStatistics = null;
+let statisticsLoading = false;
+let statisticsError = '';
+
+function loadInspectionStatistics() {
+  if (statisticsLoading) return;
+  if (!window.google?.script?.run) {
+    statisticsError = 'Open the live checklist to see submitted inspections.';
+    renderStatistics();
+    return;
+  }
+  statisticsLoading = true;
+  statisticsError = '';
+  renderStatistics();
+  google.script.run.withSuccessHandler(records => {
+    inspectionStatistics = records;
+    statisticsLoading = false;
+    renderStatistics();
+  }).withFailureHandler(() => {
+    statisticsLoading = false;
+    statisticsError = 'Could not load inspection statistics. Reopen this tab to try again.';
+    renderStatistics();
+  }).getInspectionStatistics();
+}
 const statisticsTeam = document.getElementById('statisticsTeam');
 const monthlyStats = document.getElementById('monthlyStats');
 const teamStats = document.getElementById('teamStats');
@@ -201,23 +223,20 @@ for (const option of document.getElementById('team').options) {
 statisticsTeam.addEventListener('change', renderStatistics);
 
 function renderStatistics() {
-  let history = [];
-  try {
-    const saved = JSON.parse(localStorage.getItem(historyKey) || '[]');
-    if (Array.isArray(saved)) history = saved;
-  } catch {}
-  const records = history.filter(record => !statisticsTeam.value || record?.details?.team === statisticsTeam.value);
+  if (statisticsLoading || statisticsError || !inspectionStatistics) {
+    document.getElementById('historySummary').textContent = statisticsError || 'Loading submitted inspections…';
+    monthlyStats.replaceChildren();
+    teamStats.replaceChildren();
+    return;
+  }
+  const records = inspectionStatistics.filter(record => !statisticsTeam.value || record.team === statisticsTeam.value);
   document.getElementById('historySummary').textContent = 'Total inspections: ' + records.length;
 
   const months = new Map();
   const teams = new Map();
   for (const record of records) {
-    const findings = findingCounts(record?.details || {});
-    addStatisticsRecord(teams, record?.details?.team || 'Unassigned', findings);
-    const date = [record?.details?.dateTime, record?.savedAt].find(value =>
-      /^\d{4}-(0[1-9]|1[0-2])(?:-|$)/.test(value || ''));
-    if (!date) continue;
-    addStatisticsRecord(months, date.slice(0, 7), findings);
+    addStatisticsRecord(teams, record.team || 'Unassigned', record);
+    if (record.month) addStatisticsRecord(months, record.month, record);
   }
 
   const formatter = new Intl.DateTimeFormat(undefined, {month:'short', year:'numeric', timeZone:'UTC'});
@@ -300,7 +319,7 @@ document.getElementById('clear').onclick=()=>{if(confirm('Clear this assessment 
 </script>
 <script>
 const stepTabs=[...document.querySelectorAll('.tab[role="tab"]')];
-function openStep(id){const tab=stepTabs.find(t=>t.dataset.tab===id);if(!tab)return;stepTabs.forEach(t=>{const on=t===tab;t.classList.toggle('active',on);t.setAttribute('aria-selected',String(on));t.tabIndex=on?0:-1});document.querySelectorAll('.panel').forEach(p=>{const on=p.id===id;p.classList.toggle('active',on);p.hidden=!on});if(id==='review')drawSignature();tab.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});window.scrollTo({top:0,behavior:'smooth'})}
+function openStep(id){const tab=stepTabs.find(t=>t.dataset.tab===id);if(!tab)return;stepTabs.forEach(t=>{const on=t===tab;t.classList.toggle('active',on);t.setAttribute('aria-selected',String(on));t.tabIndex=on?0:-1});document.querySelectorAll('.panel').forEach(p=>{const on=p.id===id;p.classList.toggle('active',on);p.hidden=!on});if(id==='review')drawSignature();if(id==='statistics')loadInspectionStatistics();tab.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});window.scrollTo({top:0,behavior:'smooth'})}
 stepTabs.forEach((tab,i)=>{tab.tabIndex=i?-1:0;tab.addEventListener('click',()=>openStep(tab.dataset.tab));tab.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const i=stepTabs.indexOf(tab),n=e.key==='Home'?0:e.key==='End'?stepTabs.length-1:(i+(e.key==='ArrowRight'?1:-1)+stepTabs.length)%stepTabs.length;stepTabs[n].focus();stepTabs[n].click()})});
 function addNext(id,label,target){const panel=document.getElementById(id),row=document.createElement('div');row.className='step-navigation';row.style.cssText='display:flex;justify-content:flex-end;padding:0 2px 16px';const button=document.createElement('button');button.type='button';button.className='btn';button.textContent=label;button.addEventListener('click',()=>openStep(target));row.append(button);panel.append(row)}
 addNext('assessment','Next: Observations & Sign-off','review');
