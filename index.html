@@ -64,10 +64,20 @@
 .inspector-signoff{grid-template-columns:repeat(2,minmax(0,1fr))}.inspector-signoff .signature-field{grid-column:1/-1}@media(max-width:620px){.inspector-signoff{grid-template-columns:minmax(0,1fr)}}
 .report-category th{background:#eaf2f2;color:#123342}.report-subcategory th{background:#f4f7f7;color:#36545e}
 @media print{.report-category,.report-subcategory{break-after:avoid;page-break-after:avoid}}
-.statistics-details{display:grid;gap:8px;margin-top:20px}
-.statistics-details details{border:1px solid var(--line);border-radius:10px}
-.statistics-details summary{padding:12px;cursor:pointer;font-weight:700}
-.statistics-details .trend-chart{padding:4px 12px 12px}
+.statistics-filter{max-width:260px;margin:12px 0}
+.month-legend{display:flex;flex-wrap:wrap;gap:8px 16px;padding:0;list-style:none;font-size:13px}
+.month-legend li{display:flex;align-items:center;gap:6px}
+.month-legend i{width:10px;height:10px;border-radius:2px}
+.month-inspections{background:#136e75}
+.month-good{background:#23835a}
+.month-bad{background:#b46b1a}
+.month-chart{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 10px}
+.month-group{flex:1 0 110px;max-width:180px;text-align:center}
+.month-values{height:160px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:5px;border-bottom:1px solid var(--line)}
+.month-column{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-height:20px;height:var(--column-height)}
+.month-column span{font-size:12px;font-weight:700}
+.month-column i{width:72%;min-height:2px;flex:1}
+.month-name{display:block;margin-top:6px;font-size:13px}
 </style>
 </head>
 <body>
@@ -87,29 +97,19 @@
 <section class="panel" id="statistics">
   <div class="card">
     <h2>Safety Statistics &amp; Trends</h2>
-    <p class="statistics-note">History includes inspections saved in this browser.</p>
-    <div id="historySummary" class="summary"></div>
-
-    <h3>Teams to inspect next</h3>
-    <div id="leastTeamSummary" class="summary"></div>
-
-    <h3>Current inspection findings</h3>
-    <div class="inspection-chart" id="inspectionChart" role="img" aria-label="Current inspection findings"></div>
-
-    <div class="statistics-details">
-      <details>
-        <summary>Findings by month</summary>
-        <div id="monthlyStats" class="trend-chart"></div>
-      </details>
-      <details>
-        <summary>Findings by team</summary>
-        <div id="teamStats" class="trend-chart"></div>
-      </details>
-      <details>
-        <summary>Inspection coverage by team</summary>
-        <div id="coverageStats" class="trend-chart"></div>
-      </details>
+    <p class="statistics-note">Based on inspections saved in this browser.</p>
+    <div class="field statistics-filter">
+      <label for="statisticsTeam">Team</label>
+      <select id="statisticsTeam"><option value="">All teams</option></select>
     </div>
+    <div id="historySummary" class="summary"></div>
+    <h3>Monthly totals</h3>
+    <ul class="month-legend">
+      <li><i class="month-inspections" aria-hidden="true"></i>Inspections</li>
+      <li><i class="month-good" aria-hidden="true"></i>Good Practices</li>
+      <li><i class="month-bad" aria-hidden="true"></i>Bad Practices</li>
+    </ul>
+    <div id="monthlyStats" class="month-chart" role="region" aria-label="Monthly inspection and finding totals" tabindex="0"></div>
   </div>
 </section>
 <dialog id="photoSource" class="preview-dialog photo-source-dialog" aria-labelledby="photoSourceTitle">
@@ -181,17 +181,66 @@ function updateReviewCounts(counts) {
   }
 }
 
-function refresh(){const done=rows.filter(r=>r.dataset.status).length,y=rows.filter(r=>r.dataset.status==='Y').length,n=rows.filter(r=>r.dataset.status==='N').length,na=rows.filter(r=>r.dataset.status==='N.A').length,counts=findingCounts(Object.fromEntries(meta.map(field=>[field.id,field.value]))),{goodPractice:goodCount,badPractice:badCount,nonCompliance:documented}=counts;updateReviewCounts(counts);document.getElementById('progressBar').style.width=(100*done/rows.length)+'%';document.getElementById('summary').innerHTML=`<span>Completed <b>${done}/${rows.length}</b></span><span>Yes <b>${y}</b></span><span>No <b>${n}</b></span><span>N.A. <b>${na}</b></span>`;document.getElementById('noncompliant').innerHTML=n?'<h3>Items marked No</h3>'+rows.filter(r=>r.dataset.status==='N').map(r=>`<p class="missing"><b>${esc(r.dataset.code)}</b> ${esc(r.querySelector('.item-text span').textContent)}</p>`).join(''):'';const chart=document.getElementById('inspectionChart'),findings=[['Good Practice',goodCount,'good'],['Bad Practice',badCount,'bad'],['Non-Compliance',documented,'noncompliance']],max=Math.max(1,goodCount,badCount,documented);chart.innerHTML=findings.map(([label,value,key])=>`<div class="chart-row"><div class="chart-label"><span>${label}</span><b>${value}</b></div><div class="chart-track"><div class="chart-bar ${key}" role="progressbar" aria-label="${label}" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${value}" style="width:${100*value/max}%"></div></div></div>`).join('');chart.setAttribute('aria-label',`Review findings: ${goodCount} good practices, ${badCount} bad practices, ${documented} non-compliances.`)}
+function refresh(){const done=rows.filter(r=>r.dataset.status).length,y=rows.filter(r=>r.dataset.status==='Y').length,n=rows.filter(r=>r.dataset.status==='N').length,na=rows.filter(r=>r.dataset.status==='N.A').length,counts=findingCounts(Object.fromEntries(meta.map(field=>[field.id,field.value]))),{goodPractice:goodCount,badPractice:badCount,nonCompliance:documented}=counts;updateReviewCounts(counts);document.getElementById('progressBar').style.width=(100*done/rows.length)+'%';document.getElementById('summary').innerHTML=`<span>Completed <b>${done}/${rows.length}</b></span><span>Yes <b>${y}</b></span><span>No <b>${n}</b></span><span>N.A. <b>${na}</b></span>`;document.getElementById('noncompliant').innerHTML=n?'<h3>Items marked No</h3>'+rows.filter(r=>r.dataset.status==='N').map(r=>`<p class="missing"><b>${esc(r.dataset.code)}</b> ${esc(r.querySelector('.item-text span').textContent)}</p>`).join(''):''}
 function saveDraft(){try{localStorage.setItem('cablePullSafetyDraft',JSON.stringify(assessmentData()));document.getElementById('saveStatus').textContent='Draft autosaved in this browser'}catch{document.getElementById('saveStatus').textContent='Could not save the draft in this browser'}}
 const historyKey='cablePullSafetyHistory';
 document.getElementById('recordInspection').onclick=()=>{const data=assessmentData();try{const history=JSON.parse(localStorage.getItem(historyKey)||'[]');history.push(data);localStorage.setItem(historyKey,JSON.stringify(history));document.getElementById('saveStatus').textContent='Inspection recorded on this device.';renderStatistics()}catch{document.getElementById('saveStatus').textContent='Could not record statistics in this browser.'}};
-function renderStatistics(){let history=[];try{history=JSON.parse(localStorage.getItem(historyKey)||'[]')}catch{}document.getElementById('historySummary').innerHTML=`<span>Recorded inspections <b>${history.length}</b></span>`;function aggregate(keyFn){const groups=new Map();history.forEach(record=>{const key=keyFn(record);if(!key)return;const val=groups.get(key)||{good:0,bad:0,noncompliance:0};const counts=findingCounts(record.details||{});val.good+=counts.goodPractice;val.bad+=counts.badPractice;val.noncompliance+=counts.nonCompliance;groups.set(key,val)});return [...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0]))}function draw(target,data,format){const el=document.getElementById(target);if(!data.length){el.innerHTML='<div class="trend-empty">No data to show yet.</div>';return}const max=Math.max(1,...data.flatMap(([,v])=>[v.good,v.bad,v.noncompliance]));el.innerHTML=data.map(([name,v])=>`<div class="trend-group"><div class="trend-name">${esc(format(name))}</div><div class="trend-bars">${[['Good Practice',v.good,'good'],['Bad Practice',v.bad,'bad'],['Non-Compliance',v.noncompliance,'noncompliance']].map(([label,count,style])=>`<div class="trend-line"><span>${label}</span><div class="trend-track"><div class="trend-fill ${style}" style="width:${100*count/max}%"></div></div><b>${count}</b></div>`).join('')}</div></div>`).join('')}const months=aggregate(r=>(r.details?.dateTime||'').slice(0,7));draw('monthlyStats',months,key=>{const [y,m]=key.split('-').map(Number);return Number.isFinite(y)&&m?new Date(y,m-1,1).toLocaleString(undefined,{month:'short',year:'numeric'}):key});draw('teamStats',aggregate(r=>r.details?.team||'Unassigned'),key=>key)}
-function renderCoverage(){const teams=['T1','T2','T3','T7','T8','S1','S2','S3','S4','S5','S6','S7','S8','HR1','HR2','HR3','HR4','HR5','HR6','NR1','NR2','NR3'];let history=[];try{history=JSON.parse(localStorage.getItem(historyKey)||'[]')}catch{}const counts=new Map(teams.map(team=>[team,0]));history.forEach(record=>{const team=record.details?.team;if(counts.has(team))counts.set(team,counts.get(team)+1)});const ordered=[...counts.entries()].sort((a,b)=>a[1]-b[1]||a[0].localeCompare(b[0])),least=ordered[0]?.[1]||0,leastTeams=ordered.filter(([,n])=>n===least).map(([team])=>team);const inspectionLabel = `${least} inspection${least === 1 ? '' : 's'}`;
-const teamSummary = leastTeams.length === teams.length
-  ? `All teams are tied at ${inspectionLabel} each.`
-  : `<b>${leastTeams.map(esc).join(', ')}</b> · ${inspectionLabel} each`;
-document.getElementById('leastTeamSummary').innerHTML = `<span>${teamSummary}</span>`;
-const max=Math.max(1,...ordered.map(([,n])=>n));document.getElementById('coverageStats').innerHTML=ordered.map(([team,n])=>`<div class="coverage-row ${n===least?'least':''}"><span class="coverage-team">${team}</span><div class="trend-track" role="img" aria-label="${team}: ${n} inspections"><div class="trend-fill ${n===least?'least':'good'}" style="width:${100*n/max}%"></div></div><b>${n}</b></div>`).join('')}const baseRenderStatistics=renderStatistics;renderStatistics=function(){baseRenderStatistics();renderCoverage()};
+const statisticsTeam = document.getElementById('statisticsTeam');
+const monthlyStats = document.getElementById('monthlyStats');
+const monthlyMetrics = [
+  ['Inspections', 'inspections'],
+  ['Good Practices', 'good'],
+  ['Bad Practices', 'bad']
+];
+for (const option of document.getElementById('team').options) {
+  if (option.value) statisticsTeam.add(new Option(option.text, option.value));
+}
+statisticsTeam.addEventListener('change', renderStatistics);
+
+function renderStatistics() {
+  let history = [];
+  try {
+    const saved = JSON.parse(localStorage.getItem(historyKey) || '[]');
+    if (Array.isArray(saved)) history = saved;
+  } catch {}
+  const records = history.filter(record => !statisticsTeam.value || record?.details?.team === statisticsTeam.value);
+  document.getElementById('historySummary').textContent = 'Total inspections: ' + records.length;
+
+  const months = new Map();
+  for (const record of records) {
+    const date = [record?.details?.dateTime, record?.savedAt].find(value =>
+      /^\d{4}-(0[1-9]|1[0-2])(?:-|$)/.test(value || ''));
+    if (!date) continue;
+    const month = date.slice(0, 7);
+    const totals = months.get(month) || {inspections:0, good:0, bad:0};
+    const findings = findingCounts(record.details || {});
+    totals.inspections += 1;
+    totals.good += findings.goodPractice;
+    totals.bad += findings.badPractice;
+    months.set(month, totals);
+  }
+
+  if (!months.size) {
+    monthlyStats.innerHTML = '<p class="trend-empty">No monthly totals for this selection.</p>';
+    return;
+  }
+
+  const ordered = [...months.entries()].sort(([a], [b]) => b.localeCompare(a));
+  const max = Math.max(...ordered.flatMap(([, totals]) => Object.values(totals)));
+  const formatter = new Intl.DateTimeFormat(undefined, {month:'short', year:'numeric', timeZone:'UTC'});
+  monthlyStats.innerHTML = ordered.map(([month, totals]) => {
+    const label = esc(formatter.format(new Date(month + '-01T00:00:00Z')));
+    const description = monthlyMetrics.map(([name, key]) => name + ': ' + totals[key]).join(', ');
+    const columns = monthlyMetrics.map(([, key]) => {
+      const count = totals[key];
+      const height = count ? 20 + 135 * count / max : 20;
+      return '<div class="month-column" style="--column-height:' + height + 'px"><span>' + count +
+        '</span><i class="month-' + key + '"></i></div>';
+    }).join('');
+    return '<div class="month-group" role="img" aria-label="' + label + ', ' + description +
+      '"><div class="month-values">' + columns + '</div><b class="month-name">' + label + '</b></div>';
+  }).join('');
+}
 const photoSourceDialog = document.getElementById('photoSource');
 let activePhotoInput;
 
