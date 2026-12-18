@@ -91,7 +91,7 @@
 <div class="card"><h2>Team and work details</h2><div class="grid">
 <div class="field"><label for="team">Team</label><select id="team" data-meta><option value="">Select team</option>
   <optgroup label="Teleco Team"><option>T1</option><option>T2</option><option>T3</option><option>T7</option><option>T8</option><option>S1</option><option>S2</option><option>S3</option><option>S4</option><option>S5</option><option>S6</option><option>S7</option><option>S8</option><option>HR1</option><option>HR2</option><option>HR3</option><option>HR4</option><option>HR5</option><option>HR6</option><option>NR1</option><option>NR2</option><option>NR3</option></optgroup>
-  <optgroup label="Pipelaying Teams"><option>PL-01</option><option>PL-02</option><option>PL-03</option><option>PL-04</option><option>PL-05</option><option>PL-06</option><option>Lee Yen</option><option>SK Samy</option><option>Citi</option><option>J&amp;Co</option><option>Ser Chuan</option></optgroup>
+  <optgroup label="Pipelaying Teams" data-checklist="pipelaying"><option>PL-01</option><option>PL-02</option><option>PL-03</option><option>PL-04</option><option>PL-05</option><option>PL-06</option><option>Lee Yen</option><option>SK Samy</option><option>Citi</option><option>J&amp;Co</option><option>Ser Chuan</option></optgroup>
 </select></div><div class="field"><span class="scope-title" id="scopeLabel">Scope of work</span><details class="scope-picker" id="scopePicker"><summary id="scopeSummary" aria-labelledby="scopeLabel scopeSummary">Select scope(s)</summary><div class="scope-options">
   <fieldset class="scope-group"><legend>Teleco Team</legend><label><input type="checkbox" name="scope" value="Cable Pulling"> Cable Pulling</label><label><input type="checkbox" name="scope" value="Cable Recovery"> Cable Recovery</label><label><input type="checkbox" name="scope" value="Splicing"> Splicing</label><label><input type="checkbox" name="scope" value="Testing &amp; Patching"> Testing &amp; Patching</label></fieldset>
   <fieldset class="scope-group"><legend>Pipelaying Teams</legend><label><input type="checkbox" name="scope" value="Excavation"> Excavation</label><label><input type="checkbox" name="scope" value="Pipe Laying"> Pipe Laying</label><label><input type="checkbox" name="scope" value="Cable Pulling"> Cable Pulling</label><label><input type="checkbox" name="scope" value="Backfilling"> Backfilling</label><label><input type="checkbox" name="scope" value="Reinstatement Works"> Reinstatement Works</label><label><input type="checkbox" name="scope" value="Sub-Station Works"> Sub-Station Works</label></fieldset>
@@ -153,8 +153,108 @@ const checklist=[
 {title:'8. Emergency Preparedness',items:[['8a','First-aid box'],['8b','Fire extinguisher'],['8c','Self-Contained Breathing Apparatus (SCBA) set'],['8d','Medical Oxygen set'],['8e','Rescue tripod']]},
 {title:'9. LM / LG / LE Certificates',items:[['9a','Excavator with lifting hook'],['9b','Webbing sling / Chain sling'],['9c','Lorry Crane']]}
 ];
-const host=document.getElementById('checklist'),rows=[];function makeRow(code,label){const row=document.createElement('div');row.className='item';row.dataset.code=code;const text=document.createElement('div');text.className='item-text';const n=document.createElement('b');n.textContent=code;const desc=document.createElement('span');desc.textContent=label;text.append(n,desc);const choices=document.createElement('div');choices.className='choices';const names={Y:'Yes',N:'No','N.A':'N.A.'};['Y','N','N.A'].forEach(v=>{const b=document.createElement('button');b.type='button';b.dataset.v=v;b.textContent=names[v];b.setAttribute('aria-label',code+' '+names[v]);b.setAttribute('aria-pressed','false');b.onclick=()=>{choices.querySelectorAll('button').forEach(x=>{x.classList.remove('sel');x.setAttribute('aria-pressed','false')});b.classList.add('sel');b.setAttribute('aria-pressed','true');row.dataset.status=v;refresh();saveDraft()};choices.append(b)});row.append(text,choices);rows.push(row);return row}
-checklist.forEach(section=>{const wrap=document.createElement('div');wrap.className='section';const head=document.createElement('div');head.className='section-head';const title=document.createElement('h3');title.textContent=section.title;const total=section.subgroups?section.subgroups.reduce((n,g)=>n+g.items.length,0):section.items.length;const controls=document.createElement('div');controls.className='section-controls';const count=document.createElement('small');count.textContent=total+' checks';const bulk=document.createElement('div');bulk.className='section-bulk';[['Y','Yes all'],['N','No all'],['N.A','N.A. all']].forEach(([v,label])=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-label',label+' for '+section.title);b.onclick=()=>{wrap.querySelectorAll('.item').forEach(r=>{r.dataset.status=v;r.querySelectorAll('.choices button').forEach(c=>{const on=c.dataset.v===v;c.classList.toggle('sel',on);c.setAttribute('aria-pressed',String(on))})});refresh();saveDraft()};bulk.append(b)});controls.append(count,bulk);head.append(title,controls);wrap.append(head);if(section.subgroups)section.subgroups.forEach(group=>{const sub=document.createElement('div');sub.className='subsection';sub.textContent=group.title;wrap.append(sub);group.items.forEach(i=>wrap.append(makeRow(i[0],i[1])))});else section.items.forEach(i=>wrap.append(makeRow(i[0],i[1])));host.append(wrap)});
+const pipelayingChecklist = [
+  {
+    title: "EHS INSPECTION CHECKLIST (MJNC) - GENERAL SITE OBSERVATION",
+    idPrefix: 'mjnc-',
+    items: [
+      ["1","SP Project Officer Participate in Toolbox Meeting (TBM)"],
+      ["2","Surveillance cameras set up and fully functional, covering all work activities, i.e. including a minimum of three zones: transition, work, and termination"],
+      ["3","Comply with \"No smoking Rule\" at worksite"],
+      ["4","Progressive shoring installed for excavations >1.0 m (non-paved) / >1.3 m (paved)"],
+      ["5","Shoring is installed as per PE design for trench depth >1.5m"],
+      ["6","Shoring for trench of >4m depth is certified by PE & issued with Certificate of Supervision (COS)"],
+      ["7","TMA deployed for road >=70km/h or more"],
+      ["8","Traffic management deployed in accordance to Land Transport Authority (LTA’s) COP & Traffic Control Plan"],
+      ["9","Excavator bucket properly secured with manufacturer-supplied retaining pin"],
+      ["10","Excavator travel and movement areas within the work zone are adequately barricaded using water-filled barriers to prevent unauthorized access and ensure safety"],
+      ["11","Excavator is operated by Registered Excavator Operator (REO)"],
+      ["12","Excavators with lifting capabilities are to have valid LM certificate"],
+      ["13","Person is positioned away from suspended load/arm/bucket, and excavator turning / swinging radius zone"],
+      ["14","Lifting machine used in the site is less than 15 years"],
+      ["15","Lifting equipment tested by an authorized examiner and subsequently tested every 6 mo"],
+      ["16","Lifting plan available and with competent lifting crew (lifting supervisor, rigger, signalmen)"],
+      ["17","Crane Outriggers are fully extended & positioned on stable ground"],
+      ["18","Guide rope / tag line or extended tools are provided to control the lifted load"],
+      ["19","Safety latch is in good condition for all lifting hooks"],
+      ["20","Stationary lorry crane with hazard light is on during lifting operation"],
+      ["21","Person at work have attended the relevant mandatory / SP and Main-Con required WSH training and records are available at site (e.g., Safety@SP (General) or PSM Course), (CSOC or BCSS) & (Liang & How SIC)"],
+      ["22","Daily Permit to Work (PTW) issued for all high-risk work activities (i.e., Excavation >1.5m, Working at Height >2m, Working in Confined Space Entry, Lifting Operations, Hot Work and etc.)"],
+      ["23","Fall prevention/protection measures provided for works where a person could fall a distance of >2m"],
+      ["24","Ladders/Safety harnesses are inspected daily & in good conditions"],
+      ["25","Rotating / Moving parts of machinery are enclosed with proper safe guards"],
+      ["26","Silty water adequately treated with a suitable ECM tank or pumped into the water tank"]
+    ]
+  },
+  {
+    title: "EHS INSPECTION CHECKLIST (MNC) - GENERAL SITE OBSERVATION",
+    idPrefix: 'mnc-',
+    items: [
+      ["1","Appropriate Personal Protective Equipment (e.g., safety helmet, safety shoes, gloves, eye and hearing protection, fire retardant clothing, reflective vest) is worn by the worker whenever required"],
+      ["2","Valid Risk Assessments (RAs) include subcontractor representatives as part of the RA team; valid Safe Work Procedures (SWPs) and briefing records are available on-site"],
+      ["3","Safety Data Sheets for hazardous substances are made available"],
+      ["4","Hazardous substances are labelled, and containment tray available on site"],
+      ["5","Worksite/storage area are adequately barricaded with warning signage’s (Water barrier/plastic barrier/mesh)"],
+      ["6","Barriers (e.g., orange netting or water-filled barriers) installed in road closures to prevent pedestrian entry into worksite"],
+      ["7","Good housekeeping is maintained at the worksite and storage area"],
+      ["8","Safe pedestrian walkway is provided & Footpath are not obstructed by site materials"],
+      ["9","Cable drums placed on flat ground, arranged orderly, and wedged on both sides to prevent rolling"],
+      ["10","All stationary vehicles (Class 4 & 5) wheels are properly wedged with chocks of adequate size"],
+      ["11","Lorry parking within TCP zones provided with a proper revolving light"],
+      ["12","Generator is incorporated with RCCB/ELCB & properly earthed"],
+      ["13","Industrial plugs and sockets are in good working condition, and protected with safety cover"],
+      ["14","Monthly LEW inspection conducted by a competent person; stickers and reports for electrical equipment available on-site"],
+      ["15","Mobile plant (i.e., excavators) equipped with side/rear-view mirrors, front and rear CCTV cameras (live view & recording), operational beacon lights, and clearly displayed 'DANGER' signage."],
+      ["16","Excavator Crawler Rubber Pad in good condition and not damaged"],
+      ["17","Identification of the appointed REO is displayed on the excavator to verify the REO’s competency"],
+      ["18","Operators equipped with key lanyards; keys removed when exiting machinery; unauthorized key transfer prohibited"],
+      ["19","Designated personnel wearing the respective safety vests i.e., REO, RES, LS, R&S, TC, and BANKSMAN"],
+      ["20","Protruding nails / sharp metal objects removed from work site"],
+      ["21","Safe means of access (ladders) are provided to ingress / egress the trench"],
+      ["22","All machinery must be inspected by a competent person and subsequently once every month (Generator, Water Pump, Road Cutter, Tamping Rammer, Excavator)"],
+      ["23","Site Specific Traffic Control Plan made available on site"],
+      ["24","LOA of competent persons (Mechanic, Supervisor, PM, PTW Approver & Assessor) made available on site"],
+      ["25","Dedicated Emergency Assembly Point available"],
+      ["26","First aid box with checklist and log register are available & essential items are provided & checked"],
+      ["27","Deployed trained Traffic Controllers with appropriate PPE & Traffic control devices"],
+      ["28","Deployment of Authorized Security Officers (ASOs) and/or Authorized Police Officers (APOs) with appropriate PPE & Traffic control devices for traffic management at work sites, with appropriate checklist implemented."],
+      ["29","Recent Site Environmental Control Report made available on site"],
+      ["30","Safety document folder verified, and all necessary documents are available in an orderly manner"],
+      ["31","Deployed Closed-Circuit Television (CCTV) Box (WiFi router / Bluetooth) in a shady area or under an umbrella"],
+      ["32","CCTV cameras are individually mounted, not attached to signage, to prevent detachment during high winds"],
+      ["33","Lorry Crane installed with Stability Control System (SCS)"]
+    ]
+  }
+];
+const host = document.getElementById('checklist');
+const teamSelector = document.getElementById('team');
+const rows = [];
+const checklistResponses = Object.create(null);
+const checklistHeadings = new Map();
+let activeChecklist;
+
+function setRowResponse(row, value) {
+  row.dataset.status = value;
+  row.querySelectorAll('.choices button').forEach(button => {
+    const selected = button.dataset.v === value;
+    button.classList.toggle('sel', selected);
+    button.setAttribute('aria-pressed', String(selected));
+  });
+}
+
+function makeRow(code,label,section,group){const row=document.createElement('div');row.className='item';row.dataset.code=(section.idPrefix || '') + code;row.dataset.number=code;checklistHeadings.set(row.dataset.code,{category:section.title,subcategory:group?.title || ''});const text=document.createElement('div');text.className='item-text';const n=document.createElement('b');n.textContent=code;const desc=document.createElement('span');desc.textContent=label;text.append(n,desc);const choices=document.createElement('div');choices.className='choices';const names={Y:'Yes',N:'No','N.A':'N.A.'};['Y','N','N.A'].forEach(v=>{const b=document.createElement('button');b.type='button';b.dataset.v=v;b.textContent=names[v];b.setAttribute('aria-label',code+' '+names[v]);b.setAttribute('aria-pressed','false');b.onclick=()=>{choices.querySelectorAll('button').forEach(x=>{x.classList.remove('sel');x.setAttribute('aria-pressed','false')});b.classList.add('sel');b.setAttribute('aria-pressed','true');row.dataset.status=v;refresh();saveDraft()};choices.append(b)});row.append(text,choices);rows.push(row);return row}
+function showSelectedChecklist() {
+  const branch = teamSelector.selectedOptions[0]?.parentElement?.dataset.checklist || 'teleco';
+  if (activeChecklist === branch) return;
+  for (const row of rows) checklistResponses[row.dataset.code] = row.dataset.status || '';
+  activeChecklist = branch;
+  const sections = branch === 'pipelaying' ? pipelayingChecklist : checklist;
+  host.replaceChildren();
+  rows.length = 0;
+  checklistHeadings.clear();
+  sections.forEach(section=>{const wrap=document.createElement('div');wrap.className='section';const head=document.createElement('div');head.className='section-head';const title=document.createElement('h3');title.textContent=section.title;const total=section.subgroups?section.subgroups.reduce((n,g)=>n+g.items.length,0):section.items.length;const controls=document.createElement('div');controls.className='section-controls';const count=document.createElement('small');count.textContent=total+' checks';const bulk=document.createElement('div');bulk.className='section-bulk';[['Y','Yes all'],['N','No all'],['N.A','N.A. all']].forEach(([v,label])=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-label',label+' for '+section.title);b.onclick=()=>{wrap.querySelectorAll('.item').forEach(r=>{r.dataset.status=v;r.querySelectorAll('.choices button').forEach(c=>{const on=c.dataset.v===v;c.classList.toggle('sel',on);c.setAttribute('aria-pressed',String(on))})});refresh();saveDraft()};bulk.append(b)});controls.append(count,bulk);head.append(title,controls);wrap.append(head);if(section.subgroups)section.subgroups.forEach(group=>{const sub=document.createElement('div');sub.className='subsection';sub.textContent=group.title;wrap.append(sub);group.items.forEach(i=>wrap.append(makeRow(i[0],i[1],section,group)))});else section.items.forEach(i=>wrap.append(makeRow(i[0],i[1],section)));host.append(wrap)});
+  for (const row of rows) setRowResponse(row, checklistResponses[row.dataset.code] || '');
+}
 const meta=[...document.querySelectorAll('[data-meta]')];const scopes=[...document.querySelectorAll('input[name="scope"]')];const scopeSummary=document.getElementById('scopeSummary');function selectedScopes() {
   return [...new Set(scopes.filter(input => input.checked).map(input => input.value))];
 }
@@ -195,8 +295,11 @@ function updateReviewCounts(counts) {
   }
 }
 
-function refresh(){const done=rows.filter(r=>r.dataset.status).length,y=rows.filter(r=>r.dataset.status==='Y').length,n=rows.filter(r=>r.dataset.status==='N').length,na=rows.filter(r=>r.dataset.status==='N.A').length,counts=findingCounts(Object.fromEntries(meta.map(field=>[field.id,field.value]))),{goodPractice:goodCount,badPractice:badCount,nonCompliance:documented}=counts;updateReviewCounts(counts);document.getElementById('progressBar').style.width=(100*done/rows.length)+'%';document.getElementById('summary').innerHTML=`<span>Completed <b>${done}/${rows.length}</b></span><span>Yes <b>${y}</b></span><span>No <b>${n}</b></span><span>N.A. <b>${na}</b></span>`;document.getElementById('noncompliant').innerHTML=n?'<h3>Items marked No</h3>'+rows.filter(r=>r.dataset.status==='N').map(r=>`<p class="missing"><b>${esc(r.dataset.code)}</b> ${esc(r.querySelector('.item-text span').textContent)}</p>`).join(''):''}
-function saveDraft(){try{localStorage.setItem('cablePullSafetyDraft',JSON.stringify(assessmentData()));document.getElementById('saveStatus').textContent='Draft autosaved in this browser'}catch{document.getElementById('saveStatus').textContent='Could not save the draft in this browser'}}
+function refresh(){const done=rows.filter(r=>r.dataset.status).length,y=rows.filter(r=>r.dataset.status==='Y').length,n=rows.filter(r=>r.dataset.status==='N').length,na=rows.filter(r=>r.dataset.status==='N.A').length,counts=findingCounts(Object.fromEntries(meta.map(field=>[field.id,field.value]))),{goodPractice:goodCount,badPractice:badCount,nonCompliance:documented}=counts;updateReviewCounts(counts);document.getElementById('progressBar').style.width=(100*done/rows.length)+'%';document.getElementById('summary').innerHTML=`<span>Completed <b>${done}/${rows.length}</b></span><span>Yes <b>${y}</b></span><span>No <b>${n}</b></span><span>N.A. <b>${na}</b></span>`;document.getElementById('noncompliant').innerHTML=n?'<h3>Items marked No</h3>'+rows.filter(r=>r.dataset.status==='N').map(r=>`<p class="missing"><b>${esc(r.dataset.number)}</b> ${esc(r.querySelector('.item-text span').textContent)}</p>`).join(''):''}
+function saveDraft(){try{localStorage.setItem('cablePullSafetyDraft',JSON.stringify({
+  ...assessmentData(),
+  checklistResponses: {...checklistResponses, ...Object.fromEntries(rows.map(row => [row.dataset.code, row.dataset.status || '']))}
+}));document.getElementById('saveStatus').textContent='Draft autosaved in this browser'}catch{document.getElementById('saveStatus').textContent='Could not save the draft in this browser'}}
 let inspectionStatistics = null;
 let statisticsLoading = false;
 let statisticsError = '';
@@ -309,15 +412,7 @@ document.getElementById('photoCamera').addEventListener('click', () => openPhoto
 document.getElementById('photoUpload').addEventListener('click', () => openPhotoPicker(false));
 
 document.getElementById('closePreview').onclick=()=>document.getElementById('assessmentPreview').close();
-const checklistHeadings = new Map();
-for (const category of checklist) {
-  for (const group of category.subgroups || [{items: category.items}]) {
-    for (const [number] of group.items) {
-      checklistHeadings.set(number, {category: category.title, subcategory: group.title || ''});
-    }
-  }
-}
-function photoCount(ids){return ids.reduce((total,id)=>total+(document.getElementById(id)?.files.length||0),0)}function assessmentData(){return {title:'Safety Inspection Checklist for LH Teams',source:'Cable Pulling Safety Inspection Checklist Telecom Rv3.pdf',savedAt:new Date().toISOString(),details:Object.fromEntries(meta.map(x=>[x.id,x.value])),scope:selectedScopes(),items:rows.map(r=>({number:r.dataset.code,check:r.querySelector('.item-text span').textContent,compliance:r.dataset.status||'',...checklistHeadings.get(r.dataset.code)})),signatureStrokes,savedSignatureCleared,photoCounts:{before:photoCount(['observation1','observation2','observation3']),after:photoCount(['rectification1','rectification2','rectification3'])}}}
+function photoCount(ids){return ids.reduce((total,id)=>total+(document.getElementById(id)?.files.length||0),0)}function assessmentData(){return {title:'Safety Inspection Checklist for LH Teams',source:activeChecklist==='pipelaying'?'EHS Inspection Checklist (MJNC and MNC)':'Cable Pulling Safety Inspection Checklist Telecom Rv3.pdf',savedAt:new Date().toISOString(),details:Object.fromEntries(meta.map(x=>[x.id,x.value])),scope:selectedScopes(),items:rows.map(r=>({number:r.dataset.number,check:r.querySelector('.item-text span').textContent,compliance:r.dataset.status||'',...checklistHeadings.get(r.dataset.code)})),signatureStrokes,savedSignatureCleared,photoCounts:{before:photoCount(['observation1','observation2','observation3']),after:photoCount(['rectification1','rectification2','rectification3'])}}}
 function buildSubmissionPreview() {
   document.getElementById('previewContent').innerHTML = renderInspectionReport(inspectionReport());
 }
@@ -325,7 +420,11 @@ document.getElementById('previewSubmit').onclick = () => {
   buildSubmissionPreview();
   document.getElementById('assessmentPreview').showModal();
 };
-function loadDraft(){try{const d=JSON.parse(localStorage.getItem('cablePullSafetyDraft')||'null');if(!d)return;Object.entries(d.details||{}).forEach(([id,val])=>{const el=document.getElementById(id);if(el)el.value=val});scopes.forEach(s=>s.checked=(d.scope||[]).includes(s.value));(d.items||[]).forEach(item=>{const r=rows.find(x=>x.dataset.code===item.number);if(!r)return;r.dataset.status=item.compliance||'';r.querySelectorAll('.choices button').forEach(b=>{const on=b.dataset.v===item.compliance;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',String(on))})});savedSignatureCleared=d.savedSignatureCleared===true;signatureStrokes=Array.isArray(d.signatureStrokes)?d.signatureStrokes:[];refresh()}catch{}}
+function loadDraft(){try{const d=JSON.parse(localStorage.getItem('cablePullSafetyDraft')||'null');if(!d)return;Object.entries(d.details||{}).forEach(([id,val])=>{const el=document.getElementById(id);if(el)el.value=val});scopes.forEach(s=>s.checked=(d.scope||[]).includes(s.value));Object.assign(checklistResponses, d.checklistResponses ||
+  Object.fromEntries((d.items || []).map(item => [item.number, item.compliance])));
+showSelectedChecklist();savedSignatureCleared=d.savedSignatureCleared===true;signatureStrokes=Array.isArray(d.signatureStrokes)?d.signatureStrokes:[];refresh()}catch{}}
+teamSelector.addEventListener('input', showSelectedChecklist);
+teamSelector.addEventListener('change', showSelectedChecklist);
 meta.forEach(x=>{x.addEventListener('input',()=>{saveDraft();refresh()});x.addEventListener('change',()=>{saveDraft();refresh()})});scopes.forEach(input => input.addEventListener('change', () => {
   // Cable Pulling is available in both branches and is a single selection.
   scopes.filter(option => option.value === input.value).forEach(option => {
@@ -333,7 +432,7 @@ meta.forEach(x=>{x.addEventListener('input',()=>{saveDraft();refresh()});x.addEv
   });
   updateScopeSummary();
   saveDraft();
-}));loadDraft();refresh();renderStatistics();updateScopeSummary();if(!document.getElementById('checkedBy').value.trim())document.getElementById('checkedBy').value='P.Sathishkumar-WSHC';function localDateTimeNow(){const d=new Date(),pad=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`}document.getElementById('dateTime').value=localDateTimeNow();saveDraft();drawSignature();['observation1','observation2','observation3','rectification1','rectification2','rectification3'].forEach(id=>{const input=document.getElementById(id),area=document.getElementById(id+'Preview'),name=document.getElementById(id+'Name');input.addEventListener('change',()=>{area.innerHTML='';const file=input.files[0];name.textContent=file?file.name:'No photo chosen';if(file){const figure=document.createElement('figure'),img=document.createElement('img'),caption=document.createElement('figcaption');img.src=URL.createObjectURL(file);img.alt=file.name;caption.textContent=file.name;figure.append(img,caption);area.append(figure)}saveDraft()})});
+}));loadDraft();showSelectedChecklist();refresh();renderStatistics();updateScopeSummary();if(!document.getElementById('checkedBy').value.trim())document.getElementById('checkedBy').value='P.Sathishkumar-WSHC';function localDateTimeNow(){const d=new Date(),pad=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`}document.getElementById('dateTime').value=localDateTimeNow();saveDraft();drawSignature();['observation1','observation2','observation3','rectification1','rectification2','rectification3'].forEach(id=>{const input=document.getElementById(id),area=document.getElementById(id+'Preview'),name=document.getElementById(id+'Name');input.addEventListener('change',()=>{area.innerHTML='';const file=input.files[0];name.textContent=file?file.name:'No photo chosen';if(file){const figure=document.createElement('figure'),img=document.createElement('img'),caption=document.createElement('figcaption');img.src=URL.createObjectURL(file);img.alt=file.name;caption.textContent=file.name;figure.append(img,caption);area.append(figure)}saveDraft()})});
 document.getElementById('clear').onclick=()=>{if(confirm('Clear this assessment and remove the saved browser draft?')){localStorage.removeItem('cablePullSafetyDraft');location.reload()}};
 </script>
 <script>
